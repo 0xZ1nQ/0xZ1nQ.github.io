@@ -223,6 +223,10 @@ def sync_one(
         elif item.is_dir() and item.name == "assets":
             shutil.copytree(item, dst_dir / "assets", dirs_exist_ok=True)
             copied += sum(1 for f in (dst_dir / "assets").rglob("*") if f.is_file())
+    solve_assets = src_dir / "Solve" / "assets"
+    if solve_assets.is_dir():
+        shutil.copytree(solve_assets, dst_dir / "Solve" / "assets", dirs_exist_ok=True)
+        copied += sum(1 for f in (dst_dir / "Solve" / "assets").rglob("*") if f.is_file())
     return copied
 
 
