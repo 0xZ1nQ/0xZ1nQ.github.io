@@ -1,0 +1,60 @@
+{{ define "main" }}
+
+{{ if ne site.Params.showBanner false }}{{- partial "banner.html" . -}}{{ end }}
+
+<main class="main-content">
+  {{ $postsRoot := site.GetPage "/posts" }}
+  {{ $isPostsRoot := and $postsRoot (eq .RelPermalink $postsRoot.RelPermalink) }}
+
+  {{ if and (not $isPostsRoot) .Parent (ne .Parent.RelPermalink "/") (ne .Parent.RelPermalink $postsRoot.RelPermalink) }}
+  <a href="{{ .Parent.RelPermalink }}" class="back-link" data-fallback="{{ .Parent.RelPermalink }}" aria-label="{{ i18n "go_back" }}">
+    <svg class="back-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L1 8l5 5"/><line x1="1.5" y1="8" x2="15" y2="8"/></svg>
+    <span class="back-text">{{ .Parent.Title }}</span>
+  </a>
+  {{ end }}
+
+  <div class="section-label">{{ i18n "blog_section" }}</div>
+  {{ if $isPostsRoot }}
+  <h2 class="section-title">{{ i18n "all_posts" }}</h2>
+  {{ else }}
+  <h2 class="section-title">{{ .Title }}</h2>
+  {{ end }}
+
+  {{ if and (not $isPostsRoot) .Sections }}
+  <div class="terms-view-toggle">
+    <button class="view-btn grid-btn active" data-view="grid" aria-label="{{ i18n "grid_view" }}">{{ i18n "grid_view" }}</button>
+    <button class="view-btn list-btn" data-view="list" aria-label="{{ i18n "list_view" }}">{{ i18n "list_view" }}</button>
+  </div>
+
+  <div class="terms-grid" id="termsContainer">
+    {{ range .Sections }}
+    <a href="{{ .RelPermalink }}" class="category-card">
+      <div class="category-card-deco"></div>
+      <span class="category-card-name">{{ .Title }}</span>
+      <span class="category-card-count">{{ len .RegularPagesRecursive }} {{ i18n "posts_count" (len .RegularPagesRecursive) }}</span>
+    </a>
+    {{ end }}
+  </div>
+
+  {{ if .RegularPages }}
+    {{ range .RegularPages }}
+      {{- partial "post-card.html" . -}}
+    {{ end }}
+  {{ end }}
+  {{ else }}
+    {{ $pages := .RegularPagesRecursive }}
+    {{ $paginator := .Paginate $pages }}
+    {{ if $paginator.Pages }}
+      {{ range $paginator.Pages }}
+        {{- partial "post-card.html" . -}}
+      {{ end }}
+      {{ template "_internal/pagination.html" . }}
+    {{ else }}
+      <p>{{ i18n "no_posts" }}</p>
+    {{ end }}
+  {{ end }}
+</main>
+
+{{- partial "footer.html" . -}}
+
+{{ end }}

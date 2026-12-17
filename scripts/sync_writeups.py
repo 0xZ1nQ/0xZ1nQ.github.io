@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync valid writeups from ctf-writeups into Hugo Page Bundles under content/posts/."""
+"""Sync valid writeups from ctf-writeups into grouped Hugo Page Bundles under content/posts/."""
 
 import argparse
 import datetime
@@ -106,9 +106,21 @@ def build_frontmatter(
     return "\n".join(lines)
 
 
-def discover_writeups(source_root: Path) -> list[tuple[Path, str, str]]:
-    """Return list of (writeup_md_path, category_slug, post_slug)."""
-    discovered: list[tuple[Path, str, str]] = []
+def ensure_section_index(section_dir: Path, title: str, description: str = "") -> None:
+    """Ensure a nested section (e.g. a CTF event) has an _index.md file."""
+    section_dir.mkdir(parents=True, exist_ok=True)
+    index_file = section_dir / "_index.md"
+    escaped_title = title.replace('"', "'")
+    lines = ["---", f'title: "{escaped_title}"']
+    if description:
+        lines.append(f'description: "{description.replace(chr(34), chr(39))}"')
+    lines.extend(["---", ""])
+    index_file.write_text("\n".join(lines), encoding="utf-8")
+
+
+def discover_writeups(source_root: Path) -> list[tuple[Path, str, str, str]]:
+    """Return list of (writeup_md_path, category_slug, group_slug, post_slug)."""
+    discovered: list[tuple[Path, str, str, str]] = []
     for md_file in sorted(source_root.rglob("writeup.md")):
         if any(part in SKIP_DIR_NAMES for part in md_file.parts):
             continue
@@ -124,41 +136,57 @@ def discover_writeups(source_root: Path) -> list[tuple[Path, str, str]]:
             if len(rel_parts) < 4:
                 continue
             category_slug = "portswigger"
-            post_slug = slugify(f"{rel_parts[1]}-{rel_parts[2]}")
+            group_slug = slugify(rel_parts[1])
+            post_slug = slugify(rel_parts[2])
         else:
             # <Event>/<Challenge>/Solve/writeup.md or <Event>/<Challenge>/writeup.md
             category_slug = "ctf-writeups"
-            event_name = rel_parts[0]
-            challenge_name = rel_parts[1]
-            post_slug = slugify(f"{event_name}-{challenge_name}")
+            group_slug = slugify(rel_parts[0])
+            post_slug = slugify(rel_parts[1])
 
-        discovered.append((md_file, category_slug, post_slug))
+        discovered.append((md_file, category_slug, group_slug, post_slug))
     return discovered
 
 
-def sync_one(md_file: Path, category_slug: str, post_slug: str, source_root: Path, blog_root: Path) -> int:
-    """Sync a single writeup.md and its sibling images into a Hugo Page Bundle."""
+def sync_one(
+    md_file: Path,
+    category_slug: str,
+    group_slug: str,
+    post_slug: str,
+    source_root: Path,
+    blog_root: Path,
+) -> int:
+    """Sync a single writeup.md and its sibling images into a grouped Hugo Page Bundle."""
     src_dir = md_file.parent
-    dst_dir = blog_root / "content" / "posts" / category_slug / post_slug
+    raw_text = md_file.read_text(encoding="utf-8")
+    fields = extract_table_fields(raw_text)
+    rel_parts = md_file.relative_to(source_root).parts
+
+    if category_slug == "portswigger":
+        group_title = rel_parts[1].replace("_", " ").replace("-", " ")
+        fallback_name = rel_parts[2]
+        cat_label = "PortSwigger Labs"
+    else:
+        group_title = fields.get("competition") or fields.get("competitions") or rel_parts[0].replace("_", " ")
+        fallback_name = rel_parts[1]
+        cat_label = "CTF Writeups"
+
+    group_dir = blog_root / "content" / "posts" / category_slug / group_slug
+    ensure_section_index(group_dir, group_title)
+
+    dst_dir = group_dir / post_slug
     dst_dir.mkdir(parents=True, exist_ok=True)
 
-    raw_text = md_file.read_text(encoding="utf-8")
     if raw_text.lstrip().startswith("---\n"):
         final_text = raw_text
     else:
-        fields = extract_table_fields(raw_text)
-        rel_parts = md_file.relative_to(source_root).parts
-        fallback_name = rel_parts[2] if rel_parts[0].lower() == "portswigger" else rel_parts[1]
         name = fields.get("name", fallback_name.replace("_", " "))
-        competition = fields.get("competition") or fields.get("competitions") or rel_parts[0].replace("_", " ")
-        title = f"{competition} — {name}" if competition and competition.lower() not in name.lower() else name
+        title = name if category_slug == "ctf-writeups" else f"{group_title} — {name}"
         date_str = parse_date(fields, md_file, source_root)
 
         raw_tags = [fields.get("category", "web"), rel_parts[0]]
         tags = list(dict.fromkeys(slugify(t) for t in raw_tags if t))
-        cat_label = "PortSwigger Labs" if category_slug == "portswigger" else "CTF Writeups"
-        series = rel_parts[1].replace("_", " ") if category_slug == "portswigger" else competition
-        description = extract_description(raw_text, name, competition)
+        description = extract_description(raw_text, name, group_title)
         has_math = "$$" in raw_text
 
         final_text = build_frontmatter(
@@ -166,7 +194,7 @@ def sync_one(md_file: Path, category_slug: str, post_slug: str, source_root: Pat
             date_str=date_str,
             category_label=cat_label,
             tags=tags,
-            series=series,
+            series=group_title,
             description=description,
             has_math=has_math,
         ) + raw_text
@@ -187,7 +215,7 @@ def sync_one(md_file: Path, category_slug: str, post_slug: str, source_root: Pat
 def main() -> None:
     """Parse arguments and sync all writeups from source_root to blog_root."""
     blog_root = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(description="Sync writeups from ctf-writeups into Hugo content/posts/.")
+    parser = argparse.ArgumentParser(description="Sync writeups from ctf-writeups into grouped Hugo content/posts/.")
     parser.add_argument("--source", type=Path, default=blog_root.parent / "ctf-writeups", help="Path to ctf-writeups repo.")
     args = parser.parse_args()
 
@@ -196,9 +224,12 @@ def main() -> None:
         raise SystemExit(f"Error: source directory not found: {source_root}")
 
     items = discover_writeups(source_root)
-    for md_file, category_slug, post_slug in items:
-        img_count = sync_one(md_file, category_slug, post_slug, source_root, blog_root)
-        print(f"[OK] {md_file.relative_to(source_root)} -> content/posts/{category_slug}/{post_slug}/index.md ({img_count} images)")
+    for md_file, category_slug, group_slug, post_slug in items:
+        img_count = sync_one(md_file, category_slug, group_slug, post_slug, source_root, blog_root)
+        print(
+            f"[OK] {md_file.relative_to(source_root)} -> "
+            f"content/posts/{category_slug}/{group_slug}/{post_slug}/index.md ({img_count} images)"
+        )
     print(f"Synced {len(items)} writeup(s).")
 
 

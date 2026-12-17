@@ -1,5 +1,5 @@
 ---
-title: "UIT Wanna Freshman 2026 — Yuuka's suspicion"
+title: "Yuuka's suspicion"
 date: 2026-12-14
 draft: false
 categories: ["CTF Writeups"]

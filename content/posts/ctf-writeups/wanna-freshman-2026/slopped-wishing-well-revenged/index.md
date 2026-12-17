@@ -1,5 +1,5 @@
 ---
-title: "UIT Wanna Freshman 2026 — Slopped Wishing Well Revenged"
+title: "Slopped Wishing Well Revenged"
 date: 2026-12-14
 draft: false
 categories: ["CTF Writeups"]
