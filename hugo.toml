@@ -1,4 +1,4 @@
-baseURL = 'https://UIT-Z1nQ.github.io/'
+baseURL = 'https://0xZ1nQ.github.io/'
 defaultContentLanguage = 'vi'
 defaultContentLanguageInSubdir = false
 theme = 'hugo-theme-spectra'
@@ -23,7 +23,7 @@ theme = 'hugo-theme-spectra'
   # contentImageQuality = 90
 
   # === Banner Text ===
-  bannerTitle = 'UIT-Z1nQ'
+  bannerTitle = 'Z1nQ'
   bannerHighlight = 'Blog'
   bannerSubtitle = '// web security × ctf writeups × notes'
 
@@ -93,17 +93,17 @@ theme = 'hugo-theme-spectra'
     languageCode = 'vi'
     languageName = 'Tiếng Việt'
     weight = 1
-    title = 'UIT-Z1nQ — Security Blog'
+    title = 'Z1nQ — Security Blog'
 
     [languages.vi.params]
       description = 'Blog cá nhân, ghi chú Web Security và CTF Writeups'
-      author = 'UIT-Z1nQ'
+      author = 'Z1nQ'
       tagline = '// Web Security & CTF'
       bio = 'Ghi chép CTF writeups, PortSwigger Labs và các kỹ thuật bảo mật.'
 
       [[languages.vi.params.social]]
         name = 'GitHub'
-        url = 'https://github.com/UIT-Z1nQ'
+        url = 'https://github.com/0xZ1nQ'
 
     [[languages.vi.menus.main]]
       name = 'Trang chủ'
