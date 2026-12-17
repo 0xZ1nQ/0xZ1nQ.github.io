@@ -10,6 +10,10 @@ from pathlib import Path
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
 SKIP_DIR_NAMES = {".git", ".github", "node_modules", "__pycache__"}
+PLATFORM_CATEGORIES = {
+    "portswigger": "PortSwigger Labs",
+    "tryhackme": "TryHackMe",
+}
 
 
 def slugify(text: str) -> str:
@@ -118,9 +122,9 @@ def ensure_section_index(section_dir: Path, title: str, description: str = "") -
     index_file.write_text("\n".join(lines), encoding="utf-8")
 
 
-def discover_writeups(source_root: Path) -> list[tuple[Path, str, str, str]]:
-    """Return list of (writeup_md_path, category_slug, group_slug, post_slug)."""
-    discovered: list[tuple[Path, str, str, str]] = []
+def discover_writeups(source_root: Path) -> list[tuple[Path, str, str, str, tuple[str, ...]]]:
+    """Return list of (writeup_md_path, category_slug, group_slug, post_slug, logical_parts)."""
+    discovered: list[tuple[Path, str, str, str, tuple[str, ...]]] = []
     for md_file in sorted(source_root.rglob("writeup.md")):
         if any(part in SKIP_DIR_NAMES for part in md_file.parts):
             continue
@@ -128,23 +132,27 @@ def discover_writeups(source_root: Path) -> list[tuple[Path, str, str, str]]:
             continue
 
         rel_parts = md_file.relative_to(source_root).parts
-        if len(rel_parts) < 3:
+        logical = rel_parts[:-1]
+        if logical and logical[-1].lower() == "solve":
+            logical = logical[:-1]
+        if len(logical) < 2:
             continue
 
-        if rel_parts[0].lower() == "portswigger":
-            # Portswigger/<Topic>/<Lab>/writeup.md
-            if len(rel_parts) < 4:
-                continue
-            category_slug = "portswigger"
-            group_slug = slugify(rel_parts[1])
-            post_slug = slugify(rel_parts[2])
+        root_key = logical[0].lower()
+        if root_key in PLATFORM_CATEGORIES:
+            category_slug = root_key
+            if len(logical) >= 3:
+                group_slug = slugify(logical[1])
+                post_slug = slugify(logical[2])
+            else:
+                group_slug = ""
+                post_slug = slugify(logical[1])
         else:
-            # <Event>/<Challenge>/Solve/writeup.md or <Event>/<Challenge>/writeup.md
             category_slug = "ctf-writeups"
-            group_slug = slugify(rel_parts[0])
-            post_slug = slugify(rel_parts[1])
+            group_slug = slugify(logical[0])
+            post_slug = slugify(logical[1])
 
-        discovered.append((md_file, category_slug, group_slug, post_slug))
+        discovered.append((md_file, category_slug, group_slug, post_slug, logical))
     return discovered
 
 
@@ -153,6 +161,7 @@ def sync_one(
     category_slug: str,
     group_slug: str,
     post_slug: str,
+    logical: tuple[str, ...],
     source_root: Path,
     blog_root: Path,
 ) -> int:
@@ -160,31 +169,36 @@ def sync_one(
     src_dir = md_file.parent
     raw_text = md_file.read_text(encoding="utf-8")
     fields = extract_table_fields(raw_text)
-    rel_parts = md_file.relative_to(source_root).parts
 
-    if category_slug == "portswigger":
-        group_title = rel_parts[1].replace("_", " ").replace("-", " ")
-        fallback_name = rel_parts[2]
-        cat_label = "PortSwigger Labs"
+    if category_slug in PLATFORM_CATEGORIES:
+        cat_label = PLATFORM_CATEGORIES[category_slug]
+        group_title = logical[1].replace("_", " ").replace("-", " ") if group_slug else cat_label
+        fallback_name = logical[2] if group_slug else logical[1]
     else:
-        group_title = fields.get("competition") or fields.get("competitions") or rel_parts[0].replace("_", " ")
-        fallback_name = rel_parts[1]
         cat_label = "CTF Writeups"
+        group_title = fields.get("competition") or fields.get("competitions") or logical[0].replace("_", " ")
+        fallback_name = logical[1]
 
-    group_dir = blog_root / "content" / "posts" / category_slug / group_slug
-    ensure_section_index(group_dir, group_title)
+    base_dir = blog_root / "content" / "posts" / category_slug
+    if group_slug:
+        group_dir = base_dir / group_slug
+        ensure_section_index(group_dir, group_title)
+        dst_dir = group_dir / post_slug
+    else:
+        dst_dir = base_dir / post_slug
 
-    dst_dir = group_dir / post_slug
     dst_dir.mkdir(parents=True, exist_ok=True)
 
     if raw_text.lstrip().startswith("---\n"):
         final_text = raw_text
     else:
         name = fields.get("name", fallback_name.replace("_", " "))
-        title = name if category_slug == "ctf-writeups" else f"{group_title} — {name}"
+        title = name
         date_str = parse_date(fields, md_file, source_root)
 
-        raw_tags = [fields.get("category", "web"), rel_parts[0]]
+        raw_tags = [fields.get("category", "web"), logical[0]]
+        if category_slug in PLATFORM_CATEGORIES and group_slug:
+            raw_tags.append(logical[1])
         tags = list(dict.fromkeys(slugify(t) for t in raw_tags if t))
         description = extract_description(raw_text, name, group_title)
         has_math = "$$" in raw_text
@@ -224,12 +238,10 @@ def main() -> None:
         raise SystemExit(f"Error: source directory not found: {source_root}")
 
     items = discover_writeups(source_root)
-    for md_file, category_slug, group_slug, post_slug in items:
-        img_count = sync_one(md_file, category_slug, group_slug, post_slug, source_root, blog_root)
-        print(
-            f"[OK] {md_file.relative_to(source_root)} -> "
-            f"content/posts/{category_slug}/{group_slug}/{post_slug}/index.md ({img_count} images)"
-        )
+    for md_file, category_slug, group_slug, post_slug, logical in items:
+        img_count = sync_one(md_file, category_slug, group_slug, post_slug, logical, source_root, blog_root)
+        rel_out = f"{category_slug}/{group_slug}/{post_slug}" if group_slug else f"{category_slug}/{post_slug}"
+        print(f"[OK] {md_file.relative_to(source_root)} -> content/posts/{rel_out}/index.md ({img_count} images)")
     print(f"Synced {len(items)} writeup(s).")
 
 
