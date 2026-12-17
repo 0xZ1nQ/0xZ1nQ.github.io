@@ -1,0 +1,139 @@
+baseURL = 'https://UIT-Z1nQ.github.io/'
+defaultContentLanguage = 'vi'
+defaultContentLanguageInSubdir = false
+theme = 'hugo-theme-spectra'
+
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+
+[pagination]
+  pagerSize = 10
+
+[taxonomies]
+  tag = 'tags'
+  series = 'series'
+
+[params]
+  # === Content Limits ===
+  homepagePostsLimit = 10
+  cardSummaryLength = 150
+  relatedPostsLimit = 3
+  cardImageQuality = 80
+  coverImageQuality = 85
+  # contentImageQuality = 90
+
+  # === Banner Text ===
+  bannerTitle = 'UIT-Z1nQ'
+  bannerHighlight = 'Blog'
+  bannerSubtitle = '// web security × ctf writeups × notes'
+
+  # === Feature Toggles ===
+  enableLoadingAnimation = true
+  enableMouseGlow = true
+  showBanner = true
+  showReadingProgress = true
+  enableLightbox = true
+  showScrollTop = true
+  enableSearch = true
+  showRelatedPosts = true
+  showSeriesNav = true
+  enableCodeCopy = true
+  enableScrollAnimation = true
+
+  # === Share ===
+  sharePlatforms = ['twitter', 'facebook', 'linkedin']
+
+  # === Fonts (hỗ trợ đầy đủ tiếng Việt) ===
+  googleFontsURL = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap'
+
+  # === Style Overrides ===
+  [params.style]
+    colorAccent = '#4a7de0'
+    colorAccentWarm = '#e8609e'
+    colorAccentSoft = '#a78bfa'
+    fontDisplay = "'Outfit', 'Be Vietnam Pro', sans-serif"
+    fontBody = "'Be Vietnam Pro', sans-serif"
+    fontMono = "'JetBrains Mono', monospace"
+    bannerImageText = '#fff'
+    bannerImageGradient = 'linear-gradient(135deg, #4a7de0, #e8609e)'
+    bannerImageGradientFill = 'transparent'
+
+  [params.sidebar]
+    showAllPosts = true
+    showCategories = true
+    showTags = true
+    showRecent = true
+    categoryLimit = 10
+    tagsLimit = 25
+    recentLimit = 5
+
+[markup]
+  [markup.highlight]
+    guessSyntax = true
+    noClasses = false
+    lineNos = false
+    lineNumbersInTable = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.goldmark.extensions.passthrough]
+    enable = true
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['$$', '$$']]
+      inline = [['$', '$']]
+
+[languages]
+  [languages.vi]
+    languageCode = 'vi'
+    languageName = 'Tiếng Việt'
+    weight = 1
+    title = 'UIT-Z1nQ — Security Blog'
+
+    [languages.vi.params]
+      description = 'Blog cá nhân, ghi chú Web Security và CTF Writeups'
+      author = 'UIT-Z1nQ'
+      tagline = '// Web Security & CTF'
+      bio = 'Ghi chép CTF writeups, PortSwigger Labs và các kỹ thuật bảo mật.'
+
+      [[languages.vi.params.social]]
+        name = 'GitHub'
+        url = 'https://github.com/UIT-Z1nQ'
+
+    [[languages.vi.menus.main]]
+      name = 'Trang chủ'
+      pageRef = '/'
+      weight = 1
+      pre = '⌂'
+    [[languages.vi.menus.main]]
+      name = 'Bài viết'
+      pageRef = '/posts'
+      weight = 2
+      pre = '✎'
+    [[languages.vi.menus.main]]
+      name = 'Danh mục'
+      pageRef = '/categories'
+      weight = 3
+      pre = '▤'
+    [[languages.vi.menus.main]]
+      name = 'Giới thiệu'
+      pageRef = '/about'
+      weight = 5
+      pre = '◉'
+
+[related]
+  includeNewer = true
+  threshold = 50
+  toLower = true
+  [[related.indices]]
+    name = 'tags'
+    weight = 80
+  [[related.indices]]
+    name = 'date'
+    weight = 10
+    pattern = '2006'
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'

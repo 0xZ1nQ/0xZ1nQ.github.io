@@ -1,0 +1,169 @@
+# Sidebar navigation
+[nav_label]
+other = "Điều hướng"
+
+# Sidebar sections
+[categories]
+other = "Danh mục"
+
+[view_all]
+other = "Xem tất cả"
+
+[tags]
+other = "Thẻ"
+
+[recent]
+other = "Gần đây"
+
+# Theme toggle
+[light_mode]
+other = "Giao diện sáng"
+
+[dark_mode]
+other = "Giao diện tối"
+
+# Banner
+[banner_welcome]
+other = "Chào mừng đến với"
+
+[banner_subtitle]
+other = "// web security × ctf writeups × notes"
+
+[welcome_sub]
+other = "khám phá · phân tích · chia sẻ"
+
+# Loading
+[loading]
+other = "ĐANG TẢI"
+
+# Post meta
+[min_read]
+other = "phút đọc"
+
+# Posts single
+[go_back]
+other = "Quay lại"
+
+[blog_section]
+other = "Bài viết"
+
+[toc_title]
+other = "Mục lục"
+
+[prev_post]
+other = "Bài trước"
+
+[next_post]
+other = "Bài tiếp"
+
+# Index page
+[recent_posts]
+other = "Bài viết mới"
+
+[latest_articles]
+other = "Bài viết gần đây"
+
+[view_all_posts]
+other = "Xem tất cả bài viết"
+
+# Footer
+[footer_text]
+other = "Vận hành bởi Hugo × Giao diện Spectra"
+
+# Code copy (JS)
+[code_copy]
+other = "Sao chép"
+
+[code_copied]
+other = "Đã chép!"
+
+[code_fallback]
+other = "MÃ"
+
+# Terms page
+[grid_view]
+other = "Lưới"
+
+[list_view]
+other = "Danh sách"
+
+[posts_count]
+one = "bài viết"
+other = "bài viết"
+
+# Posts list
+[all_posts]
+other = "Tất cả bài viết"
+
+[no_posts]
+other = "Chưa có bài viết nào."
+
+# Accessibility
+[skip_to_content]
+other = "Chuyển đến nội dung"
+
+[toggle_theme]
+other = "Đổi giao diện sáng/tối"
+
+# Copyright
+[copyright]
+other = "Bảo lưu mọi quyền."
+
+# 404 page
+[error_404_title]
+other = "Không tìm thấy trang"
+
+[error_404_message]
+other = "Trang bạn đang tìm kiếm không tồn tại hoặc đã bị di chuyển."
+
+[error_404_back]
+other = "Về trang chủ"
+
+# Scroll to top
+[scroll_to_top]
+other = "Lên đầu trang"
+
+# Code block enhancements
+[toggle_line_numbers]
+other = "Bật/tắt số dòng"
+
+# Related posts
+[related_posts]
+other = "Bài viết liên quan"
+
+# Series
+[series]
+other = "Chuỗi bài"
+
+[series_view_all]
+other = "Xem toàn bộ chuỗi bài này"
+
+# Share buttons
+[share]
+other = "Chia sẻ"
+
+[share_copy_link]
+other = "Sao chép liên kết"
+
+# Search
+[search]
+other = "Tìm kiếm"
+
+[search_placeholder]
+other = "Tìm kiếm bài viết..."
+
+[search_close]
+other = "Đóng tìm kiếm"
+
+[search_hint]
+other = "Nhập từ khóa để tìm bài viết"
+
+[search_no_results]
+other = "Không tìm thấy kết quả phù hợp"
+
+[search_loading]
+other = "Đang tải chỉ mục tìm kiếm..."
+
+# No-JS notice
+[noscript_notice]
+other = "Một số tính năng (tìm kiếm, đổi giao diện, hiệu ứng) cần bật JavaScript để hoạt động."
