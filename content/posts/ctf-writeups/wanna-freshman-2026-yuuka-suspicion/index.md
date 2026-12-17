@@ -2,12 +2,12 @@
 title: "UIT Wanna Freshman 2026 — Yuuka's suspicion"
 date: 2026-12-14
 draft: false
-categories: ["ctf-writeups"]
-tags: ["web", "lfi", "wanna-freshman-2026"]
+categories: ["CTF Writeups"]
+tags: ["web", "wanna-freshman-2026"]
 series: ["UIT Wanna Freshman 2026"]
 math: false
 toc: true
-description: "Khai thác lỗ hổng Path Traversal / LFI tại endpoint tải file của trang blog để đọc dữ liệu nội bộ."
+description: "Mục tiêu là  một trang blog đơn giản có chức năng xem các bài đăng và mình tìm thấy một endpoint trả về lõi 403."
 ---
 ## 1. Challenge Info
 
