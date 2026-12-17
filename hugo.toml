@@ -43,6 +43,10 @@ theme = 'hugo-theme-spectra'
   # === Share ===
   sharePlatforms = ['twitter', 'facebook', 'linkedin']
 
+  # === Smooth Navigation & GPU Optimization ===
+  customCSS = ['css/smooth.css']
+  customJS = ['js/smooth-nav.js']
+
   # === Fonts (hỗ trợ đầy đủ tiếng Việt) ===
   googleFontsURL = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap'
 
