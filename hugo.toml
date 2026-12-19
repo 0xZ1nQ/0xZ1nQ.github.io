@@ -44,7 +44,7 @@ theme = 'hugo-theme-spectra'
   sharePlatforms = ['twitter', 'facebook', 'linkedin']
 
   # === Smooth Navigation & GPU Optimization ===
-  customCSS = ['css/smooth.css']
+  customCSS = ['css/smooth.css', 'css/chroma.css']
   customJS = ['js/smooth-nav.js']
 
   # === Fonts (hỗ trợ đầy đủ tiếng Việt) ===
